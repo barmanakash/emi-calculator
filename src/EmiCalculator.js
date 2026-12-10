@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  LIMITS,
+  LIVE_ERROR_CODES,
   calculateEmi,
   formatCurrency,
+  formatLimit,
   validateAmount,
   validateRate,
   validateTenure,
@@ -57,13 +60,24 @@ export default function EmiCalculator() {
   const rateCheck = validateRate(rate);
   const tenureCheck = validateTenure(tenure, unit);
 
-  // Errors appear once a field has been edited or left, not on first load.
-  const err = (name, check) => (touched[name] ? check.error : "");
+  // An error shows once the user has left the field, so half-typed values aren't
+  // flagged. Errors that more typing can't fix (bad characters, too large) show at once.
+  const err = (name, check) =>
+    touched[name] || LIVE_ERROR_CODES.includes(check.code) ? check.error : "";
 
   const isValid = !amountCheck.error && !rateCheck.error && !tenureCheck.error;
   const result = isValid
     ? calculateEmi(amountCheck.value, rateCheck.value, tenureCheck.value)
     : null;
+
+  // Screen-reader announcement, delayed until typing pauses so it isn't read out
+  // on every keystroke.
+  const emiText = result ? `Monthly EMI ${formatCurrency(result.emi)}` : "";
+  const [announcement, setAnnouncement] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setAnnouncement(emiText), 800);
+    return () => clearTimeout(timer);
+  }, [emiText]);
 
   const interestShare = result
     ? Math.round((result.totalInterest / result.totalPayment) * 100)
@@ -92,7 +106,8 @@ export default function EmiCalculator() {
             </div>
           </div>
           <div className="emi-brand-text">
-            <h1 id="emi-title" aria-label="Loan EMI Calculator">
+            <h1 id="emi-title">
+              <span className="sr-only">Loan EMI Calculator</span>
               <span aria-hidden="true">
                 <span className="emi-word">Loan</span>{" "}
                 <span className="emi-letters">
@@ -125,11 +140,8 @@ export default function EmiCalculator() {
             suffix={<span className="emi-unit">₹</span>}
             value={amount}
             error={err("amount", amountCheck)}
-            hint="Between ₹1,000 and ₹10,00,00,000"
-            onChange={(v) => {
-              setAmount(v);
-              touch("amount");
-            }}
+            hint={`Between ${formatLimit(LIMITS.amount.min)} and ${formatLimit(LIMITS.amount.max)}`}
+            onChange={setAmount}
             onBlur={() => touch("amount")}
           />
 
@@ -140,11 +152,8 @@ export default function EmiCalculator() {
             suffix={<span className="emi-unit">%</span>}
             value={rate}
             error={err("rate", rateCheck)}
-            hint="Annual rate, between 0% and 50%"
-            onChange={(v) => {
-              setRate(v);
-              touch("rate");
-            }}
+            hint={`Annual rate, between ${LIMITS.rate.min}% and ${LIMITS.rate.max}%`}
+            onChange={setRate}
             onBlur={() => touch("rate")}
           />
 
@@ -158,7 +167,8 @@ export default function EmiCalculator() {
                 value={unit}
                 onChange={(e) => {
                   setUnit(e.target.value);
-                  touch("tenure");
+                  // Re-check an existing value under the new unit, but don't flag an empty field
+                  if (tenure !== "") touch("tenure");
                 }}
               >
                 <option value="years">Years</option>
@@ -167,16 +177,17 @@ export default function EmiCalculator() {
             }
             value={tenure}
             error={err("tenure", tenureCheck)}
-            hint="Up to 30 years (360 months)"
-            onChange={(v) => {
-              setTenure(v);
-              touch("tenure");
-            }}
+            hint={`Up to ${LIMITS.tenureMonths.max / 12} years (${LIMITS.tenureMonths.max} months)`}
+            onChange={setTenure}
             onBlur={() => touch("tenure")}
           />
         </form>
 
-        <div className="emi-results" aria-live="polite">
+        <div className="emi-results">
+          {/* Always mounted so screen readers announce each new result, not the whole panel */}
+          <p className="sr-only" role="status">
+            {announcement}
+          </p>
           {result ? (
             <>
               <div className="emi-main">

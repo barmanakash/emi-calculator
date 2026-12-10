@@ -27,6 +27,7 @@ function App() {
                 if (e.target === e.currentTarget) setSpinning(false);
               }}
               title="Click to spin!"
+              aria-label="Credit Samadhaan logo. Activate to spin it."
             >
               <img
                 className="App-logo"

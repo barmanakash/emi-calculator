@@ -1,7 +1,6 @@
 /* ---------- Card ---------- */
 .emi-card {
   --emi-accent: #4f46e5;
-  --emi-accent-dark: #4338ca;
   --emi-accent-soft: #c7d2fe;
   --emi-warm: #f59e0b;
   --emi-text: #1f2937;
@@ -18,6 +17,7 @@
   padding: 26px 30px;
   overflow: hidden;
   background: var(--emi-surface);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   color: var(--emi-text);
   border-radius: 20px;
@@ -119,7 +119,8 @@
 
 .emi-letter {
   display: inline-block;
-  background: linear-gradient(180deg, #fbbf24, #ef4444);
+  /* darker amber to red: keeps the large "EMI" text above 3:1 contrast on white */
+  background: linear-gradient(180deg, #d97706, #dc2626);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -206,7 +207,6 @@
 
 .emi-reset:hover {
   background: var(--emi-accent);
-  border-color: var(--emi-accent);
   color: #fff;
   transform: translateY(-2px);
   box-shadow: 0 6px 14px rgba(79, 70, 229, 0.35);
@@ -562,7 +562,7 @@
   .emi-subtitle,
   .emi-hint { display: none; }
 
-  .emi-field { margin-bottom: 24px; }
+  .emi-field { margin-bottom: 32px; }
   .emi-input-wrap input { padding: 9px 0; }
   .emi-main { padding: 12px; margin-bottom: 8px; }
   .emi-main strong { font-size: 1.7rem; }
@@ -575,12 +575,35 @@
 @media (max-height: 640px) {
   .emi-card { padding: 14px 16px; }
   .emi-header { margin-bottom: 8px; }
-  .emi-field { margin-bottom: 20px; }
+  .emi-field { margin-bottom: 30px; }
   .emi-input-wrap input { padding: 6px 0; }
   .emi-main { padding: 8px; margin-bottom: 6px; }
   .emi-main strong { font-size: 1.45rem; }
   .emi-breakdown div { padding: 4px 8px; }
   .emi-legend { display: none; }
+}
+
+/* Text for screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Windows High Contrast: gradient-clipped text would vanish, so use system colours */
+@media (forced-colors: active) {
+  .emi-word,
+  .emi-letter {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

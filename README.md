@@ -11,7 +11,7 @@ Bootstrapped with [Create React App](https://github.com/facebook/create-react-ap
 - Results update live as you type: monthly EMI, principal, total interest and total payment
 - Principal vs. interest breakdown bar
 - Input validation with clear, accessible error messages
-- Indian currency formatting (e.g. ₹1,06,618.55)
+- Indian currency formatting (e.g. ₹1,06,618.56)
 - Reset button to clear all fields and start over
 - Responsive layout
 
@@ -25,9 +25,9 @@ EMI = P × r × (1 + r)^n / ((1 + r)^n − 1)
 - `r` = monthly interest rate = annual rate ÷ 12 ÷ 100
 - `n` = tenure in months
 
-If the interest rate is 0%, the formula would divide by zero, so the EMI is calculated as `P / n` instead.
+If the interest rate is 0% (or so close to 0% that the formula breaks down), the formula would divide by zero, so the EMI is calculated as `P / n` instead.
 
-Total payment = EMI × n, and total interest = total payment − principal.
+Like a bank, the EMI is rounded to the paisa first. Total payment = rounded EMI × n, and total interest = total payment − principal, so the figures on screen always add up.
 
 ## Validation rules
 
@@ -37,7 +37,7 @@ Total payment = EMI × n, and total interest = total payment − principal.
 | Interest rate | Required, number from 0% to 50% |
 | Tenure | Required, 1 to 360 months (30 years), and must work out to whole months (2.5 years is fine, 2.5 months is not) |
 
-Commas in numbers (e.g. `5,00,000`) are accepted. Errors show once a field has been edited or left, and results are hidden until every field is valid.
+Commas in numbers (e.g. `5,00,000`) are accepted, but malformed ones (`,5000`, `5,,000`) and spaces inside a number are not. Errors show once a field has been edited or left, and results are hidden until every field is valid.
 
 The limits live in the `LIMITS` object at the top of `src/emi.js`, so they are easy to change.
 
@@ -85,4 +85,4 @@ The calculation and validation logic is kept in `emi.js`, separate from the Reac
 
 | Loan amount | Rate | Tenure | Monthly EMI | Total interest |
 | --- | --- | --- | --- | --- |
-| ₹1,00,000 | 12% | 12 months | ₹8,884.88 | ₹6,618.55 |
+| ₹1,00,000 | 12% | 12 months | ₹8,884.88 | ₹6,618.56 |

@@ -31,8 +31,8 @@ test("calculates the EMI, total interest and total payment", () => {
   fillAll();
 
   expect(screen.getByTestId("emi-value")).toHaveTextContent("₹8,884.88");
-  expect(screen.getByTestId("interest-value")).toHaveTextContent("₹6,618.55");
-  expect(screen.getByTestId("total-value")).toHaveTextContent("₹1,06,618.55");
+  expect(screen.getByTestId("interest-value")).toHaveTextContent("₹6,618.56");
+  expect(screen.getByTestId("total-value")).toHaveTextContent("₹1,06,618.56");
 });
 
 test("shows a required error after leaving an empty field", () => {
@@ -57,6 +57,7 @@ test("rejects non-numeric and out-of-range input", () => {
 
   setValue(/interest rate/i, "8.5");
   setValue(/loan amount/i, "500");
+  userEvent.tab(); // "too small" errors only show once the field is left
   expect(screen.getByRole("alert")).toHaveTextContent(/at least/i);
 });
 
