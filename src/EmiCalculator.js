@@ -8,7 +8,7 @@ import {
 } from "./emi";
 import "./EmiCalculator.css";
 
-function Field({ id, label, suffix, value, error, onChange, onBlur, hint }) {
+function Field({ id, label, suffix, value, error, onChange, onBlur, hint, placeholder }) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className="emi-field">
@@ -19,6 +19,7 @@ function Field({ id, label, suffix, value, error, onChange, onBlur, hint }) {
           type="text"
           inputMode="decimal"
           autoComplete="off"
+          placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}
@@ -43,9 +44,10 @@ function Field({ id, label, suffix, value, error, onChange, onBlur, hint }) {
 }
 
 export default function EmiCalculator() {
-  const [amount, setAmount] = useState("500000");
-  const [rate, setRate] = useState("8.5");
-  const [tenure, setTenure] = useState("5");
+  // Everything starts empty; Reset returns to this same state.
+  const [amount, setAmount] = useState("");
+  const [rate, setRate] = useState("");
+  const [tenure, setTenure] = useState("");
   const [unit, setUnit] = useState("years");
   const [touched, setTouched] = useState({});
 
@@ -67,126 +69,174 @@ export default function EmiCalculator() {
     ? Math.round((result.totalInterest / result.totalPayment) * 100)
     : 0;
 
+  const hasVisibleError = Boolean(
+    err("amount", amountCheck) || err("rate", rateCheck) || err("tenure", tenureCheck)
+  );
+
   const reset = () => {
-    setAmount("500000");
-    setRate("8.5");
-    setTenure("5");
+    setAmount("");
+    setRate("");
+    setTenure("");
     setUnit("years");
     setTouched({});
   };
 
   return (
     <section className="emi-card" aria-labelledby="emi-title">
-      <h1 id="emi-title">Loan EMI Calculator</h1>
-      <p className="emi-subtitle">
-        Estimate your monthly instalment, total interest and total repayment.
-      </p>
-
-      <form onSubmit={(e) => e.preventDefault()} noValidate>
-        <Field
-          id="emi-amount"
-          label="Loan amount"
-          suffix={<span className="emi-unit">₹</span>}
-          value={amount}
-          error={err("amount", amountCheck)}
-          hint="Between ₹1,000 and ₹10,00,00,000"
-          onChange={(v) => {
-            setAmount(v);
-            touch("amount");
-          }}
-          onBlur={() => touch("amount")}
-        />
-
-        <Field
-          id="emi-rate"
-          label="Interest rate (per year)"
-          suffix={<span className="emi-unit">%</span>}
-          value={rate}
-          error={err("rate", rateCheck)}
-          hint="Annual rate, between 0% and 50%"
-          onChange={(v) => {
-            setRate(v);
-            touch("rate");
-          }}
-          onBlur={() => touch("rate")}
-        />
-
-        <Field
-          id="emi-tenure"
-          label="Loan tenure"
-          suffix={
-            <select
-              aria-label="Tenure unit"
-              value={unit}
-              onChange={(e) => {
-                setUnit(e.target.value);
-                touch("tenure");
-              }}
-            >
-              <option value="years">Years</option>
-              <option value="months">Months</option>
-            </select>
-          }
-          value={tenure}
-          error={err("tenure", tenureCheck)}
-          hint="Up to 30 years (360 months)"
-          onChange={(v) => {
-            setTenure(v);
-            touch("tenure");
-          }}
-          onBlur={() => touch("tenure")}
-        />
-
+      <header className="emi-header">
+        <div className="emi-brand">
+          <div className="emi-coin" aria-hidden="true">
+            <div className="emi-coin-inner">
+              <span className="emi-face front">₹</span>
+              <span className="emi-face back">%</span>
+            </div>
+          </div>
+          <div className="emi-brand-text">
+            <h1 id="emi-title" aria-label="Loan EMI Calculator">
+              <span aria-hidden="true">
+                <span className="emi-word">Loan</span>{" "}
+                <span className="emi-letters">
+                  {"EMI".split("").map((ch, i) => (
+                    <span key={i} className="emi-letter" style={{ animationDelay: `${i * 0.15}s` }}>
+                      {ch}
+                    </span>
+                  ))}
+                </span>{" "}
+                <span className="emi-word">Calculator</span>
+              </span>
+            </h1>
+            <span className="emi-underline" aria-hidden="true" />
+            <p className="emi-subtitle">
+              Plan smart, borrow smarter. See your monthly payment in seconds.
+            </p>
+          </div>
+        </div>
         <button type="button" className="emi-reset" onClick={reset}>
           Reset
         </button>
-      </form>
+      </header>
 
-      <div className="emi-results" aria-live="polite">
-        {result ? (
-          <>
-            <div className="emi-main">
-              <span>Monthly EMI</span>
-              <strong data-testid="emi-value">{formatCurrency(result.emi)}</strong>
-            </div>
+      <div className="emi-body">
+        <form className="emi-form" onSubmit={(e) => e.preventDefault()} noValidate>
+          <Field
+            id="emi-amount"
+            label="Loan amount"
+            placeholder="e.g. 500000"
+            suffix={<span className="emi-unit">₹</span>}
+            value={amount}
+            error={err("amount", amountCheck)}
+            hint="Between ₹1,000 and ₹10,00,00,000"
+            onChange={(v) => {
+              setAmount(v);
+              touch("amount");
+            }}
+            onBlur={() => touch("amount")}
+          />
 
-            <dl className="emi-breakdown">
-              <div>
-                <dt>Principal</dt>
-                <dd>{formatCurrency(amountCheck.value)}</dd>
-              </div>
-              <div>
-                <dt>Total interest</dt>
-                <dd data-testid="interest-value">
-                  {formatCurrency(result.totalInterest)}
-                </dd>
-              </div>
-              <div>
-                <dt>Total payment</dt>
-                <dd data-testid="total-value">
-                  {formatCurrency(result.totalPayment)}
-                </dd>
-              </div>
-            </dl>
+          <Field
+            id="emi-rate"
+            label="Interest rate (per year)"
+            placeholder="e.g. 8.5"
+            suffix={<span className="emi-unit">%</span>}
+            value={rate}
+            error={err("rate", rateCheck)}
+            hint="Annual rate, between 0% and 50%"
+            onChange={(v) => {
+              setRate(v);
+              touch("rate");
+            }}
+            onBlur={() => touch("rate")}
+          />
 
-            <div
-              className="emi-bar"
-              role="img"
-              aria-label={`${100 - interestShare}% principal, ${interestShare}% interest`}
-            >
-              <span className="emi-bar-principal" style={{ width: `${100 - interestShare}%` }} />
-              <span className="emi-bar-interest" style={{ width: `${interestShare}%` }} />
-            </div>
-            <div className="emi-legend">
-              <span><i className="dot principal" /> Principal {100 - interestShare}%</span>
-              <span><i className="dot interest" /> Interest {interestShare}%</span>
-            </div>
-          </>
-        ) : (
-          <p className="emi-placeholder">
-            Fix the highlighted fields to see your EMI.
-          </p>
-        )}
+          <Field
+            id="emi-tenure"
+            label="Loan tenure"
+            placeholder="e.g. 5"
+            suffix={
+              <select
+                aria-label="Tenure unit"
+                value={unit}
+                onChange={(e) => {
+                  setUnit(e.target.value);
+                  touch("tenure");
+                }}
+              >
+                <option value="years">Years</option>
+                <option value="months">Months</option>
+              </select>
+            }
+            value={tenure}
+            error={err("tenure", tenureCheck)}
+            hint="Up to 30 years (360 months)"
+            onChange={(v) => {
+              setTenure(v);
+              touch("tenure");
+            }}
+            onBlur={() => touch("tenure")}
+          />
+        </form>
+
+        <div className="emi-results" aria-live="polite">
+          {result ? (
+            <>
+              <div className="emi-main">
+                <span>Monthly EMI</span>
+                {/* key changes with the value, which replays the "pop" animation */}
+                <strong key={result.emi.toFixed(2)} data-testid="emi-value">
+                  {formatCurrency(result.emi)}
+                </strong>
+              </div>
+
+              <dl className="emi-breakdown">
+                <div>
+                  <dt>Principal</dt>
+                  <dd>{formatCurrency(amountCheck.value)}</dd>
+                </div>
+                <div>
+                  <dt>Total interest</dt>
+                  <dd data-testid="interest-value">
+                    {formatCurrency(result.totalInterest)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Total payment</dt>
+                  <dd data-testid="total-value">
+                    {formatCurrency(result.totalPayment)}
+                  </dd>
+                </div>
+              </dl>
+
+              <div
+                className="emi-bar"
+                role="img"
+                aria-label={`${100 - interestShare}% principal, ${interestShare}% interest`}
+              >
+                <span
+                  className="emi-bar-principal"
+                  style={{ width: `${100 - interestShare}%` }}
+                />
+                <span
+                  className="emi-bar-interest"
+                  style={{ width: `${interestShare}%` }}
+                />
+              </div>
+              <div className="emi-legend">
+                <span>
+                  <i className="dot principal" /> Principal {100 - interestShare}%
+                </span>
+                <span>
+                  <i className="dot interest" /> Interest {interestShare}%
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="emi-placeholder">
+              {hasVisibleError
+                ? "Fix the highlighted fields to see your EMI."
+                : "Enter your loan details to see your EMI."}
+            </p>
+          )}
+        </div>
       </div>
     </section>
   );

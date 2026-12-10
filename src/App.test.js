@@ -8,29 +8,41 @@ const setValue = (label, value) => {
   if (value) userEvent.type(input, value);
 };
 
-test("shows an EMI for the default values", () => {
-  render(<App />);
-  expect(screen.getByTestId("emi-value")).toHaveTextContent("₹");
-});
-
-test("calculates the EMI, total interest and total payment", () => {
-  render(<App />);
+const fillAll = () => {
   setValue(/loan amount/i, "100000");
   setValue(/interest rate/i, "12");
   setValue(/loan tenure/i, "12");
   userEvent.selectOptions(screen.getByLabelText(/tenure unit/i), "months");
+};
+
+test("starts with empty fields and no result or errors", () => {
+  render(<App />);
+
+  expect(screen.getByLabelText(/loan amount/i)).toHaveValue("");
+  expect(screen.getByLabelText(/interest rate/i)).toHaveValue("");
+  expect(screen.getByLabelText(/loan tenure/i)).toHaveValue("");
+  expect(screen.queryByTestId("emi-value")).not.toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.getByText(/enter your loan details/i)).toBeInTheDocument();
+});
+
+test("calculates the EMI, total interest and total payment", () => {
+  render(<App />);
+  fillAll();
 
   expect(screen.getByTestId("emi-value")).toHaveTextContent("₹8,884.88");
   expect(screen.getByTestId("interest-value")).toHaveTextContent("₹6,618.55");
   expect(screen.getByTestId("total-value")).toHaveTextContent("₹1,06,618.55");
 });
 
-test("shows a required error and hides results when a field is empty", () => {
+test("shows a required error after leaving an empty field", () => {
   render(<App />);
-  setValue(/loan amount/i, "");
+  const amount = screen.getByLabelText(/loan amount/i);
+  userEvent.click(amount);
+  userEvent.tab(); // leave the field
 
   expect(screen.getByRole("alert")).toHaveTextContent(/required/i);
-  expect(screen.getByLabelText(/loan amount/i)).toHaveAttribute("aria-invalid", "true");
+  expect(amount).toHaveAttribute("aria-invalid", "true");
   expect(screen.queryByTestId("emi-value")).not.toBeInTheDocument();
 });
 
@@ -48,11 +60,17 @@ test("rejects non-numeric and out-of-range input", () => {
   expect(screen.getByRole("alert")).toHaveTextContent(/at least/i);
 });
 
-test("reset restores the defaults", () => {
+test("reset clears every field, the result and any errors", () => {
   render(<App />);
-  setValue(/loan amount/i, "");
+  fillAll();
+  expect(screen.getByTestId("emi-value")).toBeInTheDocument();
+
   userEvent.click(screen.getByRole("button", { name: /reset/i }));
 
-  expect(screen.getByLabelText(/loan amount/i)).toHaveValue("500000");
+  expect(screen.getByLabelText(/loan amount/i)).toHaveValue("");
+  expect(screen.getByLabelText(/interest rate/i)).toHaveValue("");
+  expect(screen.getByLabelText(/loan tenure/i)).toHaveValue("");
+  expect(screen.getByLabelText(/tenure unit/i)).toHaveValue("years");
+  expect(screen.queryByTestId("emi-value")).not.toBeInTheDocument();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });

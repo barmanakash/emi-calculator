@@ -7,11 +7,12 @@ Bootstrapped with [Create React App](https://github.com/facebook/create-react-ap
 ## Features
 
 - Inputs for loan amount (₹), annual interest rate (%) and tenure (years or months)
+- Fields start empty, with example placeholders
 - Results update live as you type: monthly EMI, principal, total interest and total payment
 - Principal vs. interest breakdown bar
 - Input validation with clear, accessible error messages
 - Indian currency formatting (e.g. ₹1,06,618.55)
-- Reset button to restore the default values
+- Reset button to clear all fields and start over
 - Responsive layout
 
 ## How the EMI is calculated
