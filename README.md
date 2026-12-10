@@ -1,71 +1,87 @@
-# Getting Started with Create React App
+# Loan EMI Calculator
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A small React app that calculates the monthly EMI (Equated Monthly Instalment) for a loan. Enter the loan amount, annual interest rate and tenure, and it shows the monthly EMI, total interest and total payment, with input validation along the way.
 
-## Available Scripts
+Bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- Inputs for loan amount (₹), annual interest rate (%) and tenure (years or months)
+- Results update live as you type: monthly EMI, principal, total interest and total payment
+- Principal vs. interest breakdown bar
+- Input validation with clear, accessible error messages
+- Indian currency formatting (e.g. ₹1,06,618.55)
+- Reset button to restore the default values
+- Responsive layout
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## How the EMI is calculated
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```
+EMI = P × r × (1 + r)^n / ((1 + r)^n − 1)
+```
 
-### `npm test`
+- `P` = loan amount (principal)
+- `r` = monthly interest rate = annual rate ÷ 12 ÷ 100
+- `n` = tenure in months
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+If the interest rate is 0%, the formula would divide by zero, so the EMI is calculated as `P / n` instead.
 
-### `npm run build`
+Total payment = EMI × n, and total interest = total payment − principal.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Validation rules
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Field | Rule |
+| --- | --- |
+| Loan amount | Required, positive number, from ₹1,000 to ₹10,00,00,000 (10 crore) |
+| Interest rate | Required, number from 0% to 50% |
+| Tenure | Required, 1 to 360 months (30 years), and must work out to whole months (2.5 years is fine, 2.5 months is not) |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Commas in numbers (e.g. `5,00,000`) are accepted. Errors show once a field has been edited or left, and results are hidden until every field is valid.
 
-### `npm run eject`
+The limits live in the `LIMITS` object at the top of `src/emi.js`, so they are easy to change.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Getting started
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Prerequisites: [Node.js](https://nodejs.org/) and npm.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+# install dependencies
+npm install
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+# start the dev server at http://localhost:3000
+npm start
 
-## Learn More
+# run the tests
+npm test
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+# create a production build in the build/ folder
+npm run build
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Project structure
 
-### Code Splitting
+```
+src/
+├── App.js              # Page layout, renders the calculator
+├── App.css             # Page background and centering
+├── EmiCalculator.js    # The calculator component (form, validation state, results)
+├── EmiCalculator.css   # Component styles
+├── emi.js              # Pure helpers: EMI maths, validation, currency formatting
+├── emi.test.js         # Unit tests for the maths and validation
+├── App.test.js         # UI tests (calculation, errors, reset)
+└── index.js            # App entry point
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+The calculation and validation logic is kept in `emi.js`, separate from the React code, so it can be tested on its own and reused elsewhere. `EmiCalculator` is self-contained and can be dropped into another React app by copying `EmiCalculator.js`, `EmiCalculator.css` and `emi.js`.
 
-### Analyzing the Bundle Size
+## Tech stack
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+- React 19
+- Create React App (`react-scripts` 5)
+- Jest and React Testing Library
 
-### Making a Progressive Web App
+## Example
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
-#
+| Loan amount | Rate | Tenure | Monthly EMI | Total interest |
+| --- | --- | --- | --- | --- |
+| ₹1,00,000 | 12% | 12 months | ₹8,884.88 | ₹6,618.55 |
